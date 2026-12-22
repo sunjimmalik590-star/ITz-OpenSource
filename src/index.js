@@ -13,19 +13,19 @@ export function createWorker(telegramFactory = createTelegram) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
-      if (request.method === "GET" && url.pathname === "/health") return Response.json({status:"ok",version:"0.5.0",mode:"alpha"});
+      if (request.method === "GET" && url.pathname === "/health") return Response.json({status:"ok",version:"0.6.0",mode:"alpha"},{headers:{"cache-control":"no-store"}});
       if (url.pathname !== "/telegram" || request.method !== "POST") return new Response("Not found", {status:404});
       if (!validSecret(request.headers.get("X-Telegram-Bot-Api-Secret-Token"), env.WEBHOOK_SECRET)) return new Response("Unauthorized", {status:401});
       let update;
       try { update = await boundedJson(request); } catch (error) { return new Response("Invalid request", {status:error instanceof RangeError?413:400}); }
-      if (!Number.isSafeInteger(update?.update_id)) return new Response("OK");
+      if (!Number.isSafeInteger(update?.update_id) || update.update_id < 0 || (Boolean(update.callback_query) === Boolean(update.message))) return new Response("OK");
       let route=null, onboarding=null, command=null, privateReview=false;
       if(update.callback_query){
         route=callbackAction(update.callback_query,env);
         if(!route) return new Response("OK");
       }else{
         const message=update.message;
-        if(!message?.chat || !Number.isSafeInteger(message.from?.id) || message.from.is_bot || message.sender_chat) return new Response("OK");
+        if(!message?.chat || !Number.isSafeInteger(message.from?.id) || message.from.id <= 0 || !Number.isSafeInteger(message.message_id) || message.message_id <= 0 || message.from.is_bot || message.sender_chat) return new Response("OK");
         command=getCommand(message,env.BOT_USERNAME);
         if(!command || !COMMANDS.includes(command.name)) return new Response("OK");
         privateReview=command.name==="review" && message.chat.type==="private" && message.chat.id===message.from.id;

@@ -1,17 +1,9 @@
-# Deployment preparation (not deployed)
+# Health-only staging deployment
 
-This repository has no production credentials and is not connected to a live bot. Before deployment, run the tests and independently inspect the Worker and database schema. Use a fresh BotFather bot and a lawful private test group only.
+The default Worker entry point is `src/staging.js`. It serves GET /health, rejects POST /telegram with HTTP 503, never invokes Telegram, AI, database operations or scheduled actions, and does not read secrets. No live bot or groups have been connected.
 
-1. Install Node.js 24+ and the development dependencies with npm. Wrangler is configured but its live integration has not been tested.
-2. Authenticate to your own Cloudflare account using the official Wrangler flow. Create a test D1 database and set its ID in wrangler.jsonc. Never commit credentials.
-3. Set BOT_USERNAME to your test bot username without an @ and ALLOWED_CHAT_IDS to a comma-separated list of authorized negative numeric test chat IDs. Leaving it blank disables group processing. ALLOWED_CHANNEL_IDS is separate and defaults to empty; channel checks are read-only. MAINTENANCE_ENABLED, AI_ENABLED and PREVIEW_TIMER_ENABLED and REGISTRATION_ENABLED default to false. PUBLIC_HELP_ENABLED is read-only private help. Optional AI inference consumes Cloudflare quota; its code-level cap is ten calls per UTC day.
-4. Configure BOT_TOKEN and a separate random WEBHOOK_SECRET through Wrangler secrets; do not write them in configuration files.
-5. Apply migrations 0001, 0002, 0003 and 0004 in order to the newly created test database using Wrangler's documented D1 migration flow. Validate the DB and run a test Worker before production.
-6. Verify Telegram webhook configuration against Telegram's official Bot API: the secret header must correspond to the Worker secret, only message and callback_query update types should be selected, and only the /telegram endpoint receives updates.
+For a new isolated staging database, inspect and apply all five migrations in filename order. Keep all integration flags off, group and channel allowlists empty, no bot token, no webhook secret, no AI binding and no cron schedule. Run the node syntax checks and full local test suite before deployment. Use the health response to verify version, staging mode and integration disabled; this is not a Telegram delivery or uptime check.
 
-Official documentation:
-- https://developers.cloudflare.com/workers/
-- https://developers.cloudflare.com/d1/
-- https://core.telegram.org/bots/api
+The fifth migration protects original report reference fields and holds unresolved unsafe reports for independent review. The local 1,000-request rehearsal tests the staging entry point in-process only; it is not a Cloudflare performance benchmark.
 
-The alpha does not automate live webhook registration or deployment. Do not deploy to previously restricted groups. Cloudflare plan limits apply to all components. No uptime or scale guarantee is implied.
+Live use is not authorized by staging. Independent review, lawful dedicated test community and separately verified test arrangements are prerequisites for any future integration. Do not use previously restricted communities or deploy functionality to facilitate illicit content distribution. Keep credentials out of GitHub, logs and chat. No paid plans or production changes are required by this staging deployment.

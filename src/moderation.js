@@ -16,7 +16,7 @@ export function rulesText() {
 
 export async function handleMessage(message, updateId, env, telegram) {
   const command = getCommand(message, env.BOT_USERNAME);
-  if (!command || !Number.isSafeInteger(message.from?.id) || message.from.is_bot || message.sender_chat) return;
+  if (!command || !Number.isSafeInteger(message.from?.id) || message.from.id <= 0 || message.from.is_bot || message.sender_chat) return;
   const chatId = String(message.chat.id);
   const userId = String(message.from.id);
   const reply = text => telegram("sendMessage", {chat_id: chatId, text, reply_parameters:{message_id:message.message_id, allow_sending_without_reply:true}});
@@ -24,7 +24,7 @@ export async function handleMessage(message, updateId, env, telegram) {
     case "help":
     case "start": {
       const language = String(message.from.language_code || "en").split("-")[0];
-      return reply(help[language] || help.en);
+      return reply(Object.hasOwn(help,language) ? help[language] : help.en);
     }
     case "rules": return reply(formatRules(await getPolicy(env.DB,chatId)));
     case "privacy": return reply("Reports store reference IDs and a category, not message content. Only this chat's administrators can manage reports. Current administrators may privately review minimal report metadata; reporter IDs are not disclosed by the bot. Policy changes and report closures are audited. This alpha has no automatic punishments.");
@@ -35,7 +35,7 @@ export async function handleMessage(message, updateId, env, telegram) {
     case "report": {
       const originalId = message.reply_to_message?.message_id;
       const category = command.argument.toLowerCase() || "other";
-      if (!Number.isSafeInteger(originalId) || !categories.has(category)) return reply("Reply to a message with /report spam, harassment, unsafe or other.");
+      if (!Number.isSafeInteger(originalId) || originalId <= 0 || !categories.has(category)) return reply("Reply to a message with /report spam, harassment, unsafe or other.");
       const row = await env.DB.prepare("INSERT INTO reports(update_id,chat_id,reported_message_id,reporter_id,category,created_at) VALUES(?,?,?,?,?,?) RETURNING report_id")
         .bind(updateId, chatId, originalId, userId, category, Date.now()).first();
       return reply("Report #" + row.report_id + " recorded for administrator review. For urgent harmful content use Telegram's report function too.");
@@ -64,9 +64,9 @@ export async function handleMessage(message, updateId, env, telegram) {
       }
       const id = Number(command.argument);
       if (!/^\d+$/.test(command.argument) || !Number.isSafeInteger(id) || id < 1) return reply("Usage: /resolve <report ID>");
-      const result = await env.DB.prepare("UPDATE reports SET closed_at=?,closed_by=? WHERE chat_id=? AND report_id=? AND closed_at IS NULL")
+      const result = await env.DB.prepare("UPDATE reports SET closed_at=?,closed_by=? WHERE chat_id=? AND report_id=? AND closed_at IS NULL AND category<>'unsafe'")
         .bind(Date.now(), userId, chatId, id).run();
-      return reply(result.meta.changes === 1 ? "Report resolved." : "No pending report with that ID in this chat.");
+      return reply(result.meta.changes === 1 ? "Report resolved." : "No eligible pending report with that ID in this chat. Safety reports require independent review.");
     }
     default: return;
   }

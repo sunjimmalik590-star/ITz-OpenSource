@@ -1,5 +1,7 @@
 # Security and safe use
 
+- The default deployable entry point is health-only staging. It never reads Telegram credentials, sends messages, or runs scheduled jobs.
+- Routine closure of unsafe reports is denied by the command handler and an additive SQLite trigger; another trigger protects original reference fields against alteration. No automated removal of evidence.
 - Use only for lawful, consent-based community administration. Do not use this project to facilitate exploitation, evasion of restrictions or dissemination of prohibited content.
 - Default deny: explicitly permit a lawful test group in ALLOWED_CHAT_IDS. Private chats provide general read-only help, reviewed registration intake only when explicitly enabled, and role-checked admin/review for allowlisted test groups or test channel inspection. Intake creates only pending requests, never activates unknown or restricted groups.
 - Configure a random webhook secret (24+ characters) separately from the Telegram token. Do not include either in commits, screenshots or issue reports.

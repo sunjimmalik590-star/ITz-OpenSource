@@ -60,10 +60,10 @@ test("admin policies accept only fixed presets and produce an audit event atomic
 });
 test("reports are scoped; closures are audited once; aggregate statistics have no identities",async()=>{
   const {db,local,tg,calls}=fixture();
-  seed(local,"-123",100); seed(local,"-456",101);
+  seed(local,"-123",100,"spam"); seed(local,"-456",101);
   assert.deepEqual(await reportStats(db,"-123"),{total:1,pending:1,resolved:0});
   await handleMessage(group("/resolve 2"),2,{DB:db},tg());
-  assert.match(calls.at(-1).body.text,/No pending report/);
+  assert.match(calls.at(-1).body.text,/No eligible pending report/);
   await handleMessage(group("/resolve 1"),3,{DB:db},tg());
   assert.match(calls.at(-1).body.text,/Report resolved/);
   await handleMessage(group("/resolve 1"),4,{DB:db},tg());

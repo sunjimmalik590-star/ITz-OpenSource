@@ -1,6 +1,6 @@
 {
   "name": "itz-open-source",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/index.js && node --check src/moderation.js && node --check src/security.js && node --check src/telegram.js && node --check src/policy.js && node --check src/review.js && node --check src/admin.js && node --check src/maintenance.js && node --check src/ai.js && node --check src/preview-timer.js && node --check src/onboarding.js"
+    "check": "node --check src/index.js && node --check src/moderation.js && node --check src/security.js && node --check src/telegram.js && node --check src/policy.js && node --check src/review.js && node --check src/admin.js && node --check src/maintenance.js && node --check src/ai.js && node --check src/preview-timer.js && node --check src/onboarding.js && node --check src/staging.js"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

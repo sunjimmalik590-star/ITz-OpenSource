@@ -17,13 +17,13 @@ export function authorizedTarget(action, id, env) {
   return allowedChat({type:"supergroup",id},allowlist);
 }
 export function privateAction(message, command, env) {
-  if (message?.chat?.type!=="private" || !Number.isSafeInteger(message.from?.id) || message.chat.id!==message.from.id || message.from.is_bot || message.sender_chat) return null;
+  if (message?.chat?.type!=="private" || !Number.isSafeInteger(message.from?.id) || message.from.id <= 0 || message.chat.id!==message.from.id || message.from.is_bot || message.sender_chat) return null;
   const action=privateCommands.get(command?.name);
   const id=parseChatId(command?.argument);
   return action && id!==null && authorizedTarget(action,id,env)?{action,id,userId:message.from.id}:null;
 }
 export function callbackAction(query, env) {
-  if (typeof query?.id!=="string" || query.id.length<1 || query.id.length>128 || query.message?.chat?.type!=="private" || !Number.isSafeInteger(query.from?.id) || query.from.is_bot || query.message.chat.id!==query.from.id || query.message.from?.is_bot!==true) return null;
+  if (typeof query?.id!=="string" || query.id.length<1 || query.id.length>128 || query.message?.chat?.type!=="private" || !Number.isSafeInteger(query.from?.id) || query.from.id <= 0 || query.from.is_bot || query.message.chat.id!==query.from.id || query.message.from?.is_bot!==true) return null;
   if (typeof query.data!=="string" || query.data.length>64) return null;
   const match=/^itz:a:([a-z]+):(-\d+)$/.exec(query.data);
   if(!match || !actions.has(match[1])) return null;

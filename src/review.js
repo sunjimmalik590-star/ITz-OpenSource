@@ -3,7 +3,7 @@ import { isChatAdmin } from "./telegram.js";
 import { parseReviewArgs } from "./policy.js";
 
 export async function reviewInPrivate(message, command, env, telegram) {
-  if (message.chat.type !== "private" || !Number.isSafeInteger(message.from?.id) || message.chat.id !== message.from.id || message.from.is_bot || message.sender_chat) return;
+  if (message.chat.type !== "private" || !Number.isSafeInteger(message.from?.id) || message.from.id <= 0 || message.chat.id !== message.from.id || message.from.is_bot || message.sender_chat) return;
   const reply = text => telegram("sendMessage",{chat_id:message.chat.id,text});
   const args = parseReviewArgs(command.argument);
   if (!args || !allowedChat({type:"supergroup",id:args.chatId},env.ALLOWED_CHAT_IDS)) return reply("Review unavailable. Use /review <authorized group ID> <report ID>.");

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — alpha (staging hardening)
+
+- Isolated health-only staging entry point; no Telegram or background actions.
+- Strict update, message, entity, actor and chat validation.
+- Protect immutable report references and block ordinary closure of unsafe reports pending independent review.
+- Added 11 regression/invariant tests, including a 1,000-request in-process staging rehearsal.
+
 ## 0.5.0 — alpha
 
 - Private multilingual start/help/setup.
