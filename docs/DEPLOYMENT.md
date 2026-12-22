@@ -6,7 +6,7 @@ This repository has no production credentials and is not connected to a live bot
 2. Authenticate to your own Cloudflare account using the official Wrangler flow. Create a test D1 database and set its ID in wrangler.jsonc. Never commit credentials.
 3. Set BOT_USERNAME to your test bot username without an @ and ALLOWED_CHAT_IDS to a comma-separated list of authorized negative numeric test chat IDs. Leaving it blank disables group processing.
 4. Configure BOT_TOKEN and a separate random WEBHOOK_SECRET through Wrangler secrets; do not write them in configuration files.
-5. Apply migrations to the newly created test database using Wrangler's documented D1 migration flow. Validate the DB and run a test Worker before production.
+5. Apply migrations 0001 and 0002 in order to the newly created test database using Wrangler's documented D1 migration flow. Validate the DB and run a test Worker before production.
 6. Verify Telegram webhook configuration against Telegram's official Bot API: the secret header must correspond to the Worker secret, only intended update types should be selected, and only the /telegram endpoint receives updates.
 
 Official documentation:

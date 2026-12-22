@@ -8,9 +8,10 @@
 | EN / BN / AR help | Alpha |
 | D1 schema and CI | Alpha |
 | Channel editorial tools for owned channels | Design only |
-| Group rules editing and human-reviewed moderation | Design only |
+| Fixed safety policy presets, private admin report review | Alpha v0.2.0 |
 | Scheduled reminders and deletion of bot-owned notices | Design only |
-| Admin dashboard, analytics and retention controls | Design only |
+| Aggregate report analytics and admin audit | Alpha v0.2.0 |
+| Full admin dashboard and retention automation | Design only |
 | Consent-based join verification | Design only |
 | Accessibility and formatted message previews | Design only |
 | AI-assisted content safety review | Design only |

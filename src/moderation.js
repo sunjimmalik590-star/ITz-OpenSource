@@ -1,15 +1,16 @@
 import { getCommand } from "./security.js";
 import { isChatAdmin } from "./telegram.js";
+import { BASE_RULES, getPolicy, formatRules, validPreset, setPolicy, reportStats } from "./policy.js";
 
 const categories = new Set(["spam","harassment","unsafe","other"]);
 const help = {
-  en: "IT’z Safety • /rules • /report [spam|harassment|unsafe|other] (reply to a message) • /privacy • /preview. Admins: /reports, /resolve <report ID>.",
-  bn: "IT’z Safety • /rules নিয়ম • /report (মেসেজে রিপ্লাই দিয়ে রিপোর্ট) • /privacy • /preview। অ্যাডমিন: /reports, /resolve <ID>।",
-  ar: "IT’z Safety • /rules القواعد • /report أبلغ بالرد على الرسالة • /privacy • /preview. للمشرفين: /reports و /resolve <ID>."
+  en: "IT’z Safety • /rules • /report [spam|harassment|unsafe|other] (reply to a message) • /privacy • /preview. Admins: /reports, /stats, /policy, /resolve <report ID>. Private chat: /review <group ID> <report ID>.",
+  bn: "IT’z Safety • /rules নিয়ম • /report (মেসেজে রিপ্লাই দিয়ে রিপোর্ট) • /privacy • /preview। অ্যাডমিন: /reports, /stats, /policy, /resolve <ID>। ব্যক্তিগত চ্যাট: /review <group ID> <report ID>।",
+  ar: "IT’z Safety • /rules القواعد • /report أبلغ بالرد على الرسالة • /privacy • /preview. للمشرفين: /reports و /stats و /policy و /resolve <ID>."
 };
 
 export function rulesText() {
-  return "Community rules: respect others; no harassment, exploitation, illegal material or spam. Report harmful messages using /report and Telegram's built-in report option when appropriate.";
+  return BASE_RULES;
 }
 
 export async function handleMessage(message, updateId, env, telegram) {
@@ -24,8 +25,8 @@ export async function handleMessage(message, updateId, env, telegram) {
       const language = String(message.from.language_code || "en").split("-")[0];
       return reply(help[language] || help.en);
     }
-    case "rules": return reply(rulesText());
-    case "privacy": return reply("Reports store reference IDs and a category, not message content. Only this chat's administrators can manage reports. This alpha has no automatic punishments.");
+    case "rules": return reply(formatRules(await getPolicy(env.DB,chatId)));
+    case "privacy": return reply("Reports store reference IDs and a category, not message content. Only this chat's administrators can manage reports. Current administrators may privately review minimal report metadata; reporter IDs are not disclosed by the bot. Policy changes and report closures are audited. This alpha has no automatic punishments.");
     case "preview": return reply("Welcome, Sample Member! • Example Community. Please read /rules. This is a fixed sample, not a live member record.");
     case "report": {
       const originalId = message.reply_to_message?.message_id;
@@ -36,8 +37,21 @@ export async function handleMessage(message, updateId, env, telegram) {
       return reply("Report #" + row.report_id + " recorded for administrator review. For urgent harmful content use Telegram's report function too.");
     }
     case "reports":
+    case "stats":
+    case "policy":
     case "resolve": {
       if (!(await isChatAdmin(telegram, chatId, userId))) return reply("This action requires current administrator permissions.");
+      if (command.name === "policy") {
+        const preset = command.argument.toLowerCase();
+        if (!preset) return reply("Policy: "+(await getPolicy(env.DB,chatId))+". Options: /policy standard or /policy strict. Mandatory safety rules remain enabled.");
+        if (!validPreset(preset)) return reply("Choose standard or strict. Custom policy text is not supported in this alpha.");
+        const changed = await setPolicy(env.DB,chatId,userId,preset);
+        return reply(changed?"Safety policy updated: "+preset:"Safety policy already configured: "+preset);
+      }
+      if (command.name === "stats") {
+        const result = await reportStats(env.DB,chatId);
+        return reply("Group report totals: "+result.total+" • pending: "+result.pending+" • resolved: "+result.resolved+". No individual activity tracking.");
+      }
       if (command.name === "reports") {
         const row = await env.DB.prepare("SELECT COUNT(*) AS pending FROM reports WHERE chat_id=? AND closed_at IS NULL").bind(chatId).first();
         // Keep public chat responses aggregate-only; no identities or report details.
