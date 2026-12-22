@@ -19,6 +19,10 @@
     {
       "command": "preview",
       "description": "Show fixed sample preview"
+    },
+    {
+      "command": "safety",
+      "description": "Safety guidance (15 languages)"
     }
   ],
   "privateAdmin": [
@@ -63,6 +67,14 @@
     {
       "command": "requeststatus",
       "description": "Check pending test-group request"
+    },
+    {
+      "command": "safety",
+      "description": "Localized safety guidance"
+    },
+    {
+      "command": "reportstatus",
+      "description": "Check your own report privately (group and report IDs required)"
     }
   ]
 }

@@ -2,9 +2,12 @@
 
 A Cloudflare Workers starter for lawful Telegram community safety and moderation. MIT licensed. No token, chat identifier, private group history or user data is included.
 
-## Version 0.6.0 — alpha
+## Version 0.7.0 — alpha
 
 Implemented in this version:
+
+- Reporter-owned private status checks, administrator-only aggregate backlog and 15-language fixed safety guidance.
+- Sixth additive migration enforces consistent and immutable report closure records.
 
 - Isolated staging entry point: health check only, no Telegram or scheduled actions, even if credentials are accidentally supplied.
 - Input validation hardening and an additive fifth migration protecting report reference integrity. Routine closure of unsafe reports is blocked pending independent safety review.
@@ -25,11 +28,11 @@ Implemented in this version:
 - English, Bengali and Arabic help text.
 - SQLite/D1 migration, Node unit tests, real SQLite migration/invariant tests, and CI; a static command-menu manifest is included.
 
-This is an alpha, not a fully featured equivalent of any third-party bot. A health-only staging Worker is deployed; the Telegram bot is not connected. No production load verification, mass forwarding, automatic approval, automatic onboarding or protection bypass is included. See [docs/COMMANDS.md](docs/COMMANDS.md), [ROADMAP.md](ROADMAP.md) and [SECURITY.md](SECURITY.md).
+This is an alpha, not a fully featured equivalent of any third-party bot. The previous health-only staging deployment remains unchanged; this repository update is not deployed. The Telegram bot is not connected. No production load verification, mass forwarding, automatic approval, automatic onboarding or protection bypass is included. See [docs/COMMANDS.md](docs/COMMANDS.md), [ROADMAP.md](ROADMAP.md) and [SECURITY.md](SECURITY.md).
 
 ## Local verification
 
-Requires Node.js 24+. Run `npm test`. Tests use simulated Telegram API and both mocked storage and real in-memory SQLite; they never contact a live group. Run `npm run check` for syntax checks. The local tests do not replace D1/Worker integration testing. Apply all five migrations in order to an authorized test database.
+Requires Node.js 24+. Run `npm test`. Tests use simulated Telegram API and both mocked storage and real in-memory SQLite; they never contact a live group. Run `npm run check` for syntax checks. The local tests do not replace D1/Worker integration testing. Apply all six migrations in order to an authorized test database.
 
 ## Deployment preparation
 

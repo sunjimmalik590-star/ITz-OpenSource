@@ -1,4 +1,4 @@
-# Roadmap — v0.6.0
+# Roadmap — v0.7.0
 
 | Module | Status |
 | --- | --- |
@@ -18,6 +18,7 @@
 | Isolated health-only staging deployment | Implemented; Telegram and scheduler intentionally inactive |
 | Report reference integrity and unsafe report review hold | Implemented (additive fifth migration) |
 | Local synthetic concurrency rehearsal | Implemented; 1,000 in-process staging requests (not live load testing) |
+| Reporter-owned private report status, aggregate safety backlog, 15-language safety guide, closure integrity | Implemented (alpha; local tests) |
 | Live Telegram deployment, production load testing and independent security audit | Not completed |
 | Channel publishing, media relay, automatic welcome, live captcha/admission, group message deletion | Not implemented |
 

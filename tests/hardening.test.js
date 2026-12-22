@@ -12,7 +12,7 @@ const req=(payload)=>new Request("https://example.test/telegram",{method:"POST",
 const trap=new Proxy({}, {get(){throw Error("staging must not read bindings")}});
 test("staging health exposes only version and disabled integration",async()=>{
   const res=await staging.fetch(new Request("https://example.test/health"),trap);
-  assert.deepEqual(await res.json(),{status:"ok",version:"0.6.0",mode:"staging",telegram:"disabled"});
+  assert.deepEqual(await res.json(),{status:"ok",version:"0.7.0",mode:"staging",telegram:"disabled"});
   assert.equal(res.headers.get("cache-control"),"no-store");
 });
 test("staging blocks even apparently authenticated Telegram requests",async()=>{

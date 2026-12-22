@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 — alpha (reporter privacy and safety controls)
+
+- Private own-report status lookup scoped to the original reporter, authorized group and report ID.
+- Two new role-checked admin buttons: aggregate safety backlog and guidance.
+- Static safety instructions in 15 languages; English fallback.
+- Sixth additive migration validates closure metadata and prohibits changing an existing closure.
+- Nine new regression tests, including authorization, scope, integrity and duplicate-update checks.
+- Repository-only release; health-only staging mode and all opt-in defaults preserved.
+
 ## 0.6.0 — alpha (staging hardening)
 
 - Isolated health-only staging entry point; no Telegram or background actions.

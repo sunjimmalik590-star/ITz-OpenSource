@@ -54,7 +54,7 @@ test("admin menu role is checked before any DB access and all buttons are scoped
   assert.match(calls.at(-1).body.text,/authorization/);
   await handlePrivateAdmin(route,{...env,DB},tg());
   const keyboard=calls.at(-1).body.reply_markup.inline_keyboard.flat();
-  assert.equal(keyboard.length,11);
+  assert.equal(keyboard.length,13);
   assert.ok(keyboard.every(b=>b.callback_data.endsWith(":-123")&&b.callback_data.length<=64));
   assert.equal(calls.at(-1).body.chat_id,42);
 });

@@ -1,3 +1,4 @@
+import { safetyGuide } from "./safety-guide.js";
 import { getCommand } from "./security.js";
 import { isChatAdmin } from "./telegram.js";
 import { renderPreview } from "./admin.js";
@@ -26,6 +27,7 @@ export async function handleMessage(message, updateId, env, telegram) {
       const language = String(message.from.language_code || "en").split("-")[0];
       return reply(Object.hasOwn(help,language) ? help[language] : help.en);
     }
+    case "safety": return reply(safetyGuide(command.argument || message.from.language_code));
     case "rules": return reply(formatRules(await getPolicy(env.DB,chatId)));
     case "privacy": return reply("Reports store reference IDs and a category, not message content. Only this chat's administrators can manage reports. Current administrators may privately review minimal report metadata; reporter IDs are not disclosed by the bot. Policy changes and report closures are audited. This alpha has no automatic punishments.");
     case "preview": {
@@ -38,7 +40,7 @@ export async function handleMessage(message, updateId, env, telegram) {
       if (!Number.isSafeInteger(originalId) || originalId <= 0 || !categories.has(category)) return reply("Reply to a message with /report spam, harassment, unsafe or other.");
       const row = await env.DB.prepare("INSERT INTO reports(update_id,chat_id,reported_message_id,reporter_id,category,created_at) VALUES(?,?,?,?,?,?) RETURNING report_id")
         .bind(updateId, chatId, originalId, userId, category, Date.now()).first();
-      return reply("Report #" + row.report_id + " recorded for administrator review. For urgent harmful content use Telegram's report function too.");
+      return reply("Report #" + row.report_id + " recorded for administrator review. Check your own status privately with /reportstatus GROUP_ID REPORT_ID. For urgent harmful content use Telegram's report function too.");
     }
     case "reports":
     case "stats":

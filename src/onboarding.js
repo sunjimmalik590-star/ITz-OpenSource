@@ -1,3 +1,4 @@
+import { safetyGuide } from "./safety-guide.js";
 import { createHmac } from "node:crypto";
 import { isChatAdmin } from "./telegram.js";
 import { parseChatId } from "./admin.js";
@@ -8,7 +9,7 @@ const help=Object.freeze({
   bn:"IT’z কমিউনিটি সেফটি সহকারী। অনুমোদিত গ্রুপে /rules এবং /report ব্যবহার করুন। অ্যাডমিনরা ব্যক্তিগত চ্যাটে /admin GROUP_ID ব্যবহার করতে পারেন। /setup দিয়ে পরীক্ষামূলক নিবন্ধন প্রক্রিয়া দেখুন।",
   ar:"مساعد أمان المجتمع IT’z. استخدم /rules و /report في المجموعة المصرح بها. يمكن للمشرف استخدام /admin GROUP_ID في الخاص. يوضح /setup طلب التسجيل التجريبي."
 });
-const commands=new Set(["start","help","setup","requestchat","requeststatus"]);
+const commands=new Set(["start","help","setup","requestchat","requeststatus","safety"]);
 
 export function onboardingRoute(message,command,env) {
   if(env.PUBLIC_HELP_ENABLED!=="true"||message?.chat?.type!=="private"||!Number.isSafeInteger(message.from?.id)||message.from.id<=0||message.chat.id!==message.from.id||message.from.is_bot||message.sender_chat||!commands.has(command?.name))return null;
@@ -36,6 +37,7 @@ async function verifiedTestGroup(telegram,chatId,actorId) {
 }
 export async function handleOnboarding(route,env,telegram,now=Date.now()) {
   const reply=(text)=>telegram("sendMessage",{chat_id:route.userId,text});
+  if(route.name==="safety")return reply(safetyGuide(route.argument||route.language));
   if(route.name==="start"||route.name==="help")return reply(shownHelp(route.language));
   if(route.name==="setup")return reply(env.REGISTRATION_ENABLED==="true"?
     "For an independently reviewed, lawful private test group only: the requesting administrator and test bot must already hold administrator roles. Request intake: /requestchat GROUP_ID confirm. This does not activate management. An independent safety review and explicit configuration are required.": "New test-group registration is disabled. Existing authorized group administrators may use /admin GROUP_ID.");

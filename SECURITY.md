@@ -16,3 +16,5 @@
 - Logs omit credentials and report content. Any additional telemetry must be privacy reviewed.
 - To report a security issue, use the repository's private vulnerability reporting feature if available, or contact the maintainer privately. Do not publish tokens or harmful material.
 - No production readiness or uptime guarantee. Independent review, integration tests, retention automation and deployment verification are required.
+
+- Private own-report status matches the authenticated Telegram actor, report ID and explicit group allowlist; foreign and nonexistent reports use the same response. Aggregate backlog adds no original-message references or user data. The sixth migration rejects pre-closed report inserts, inconsistent closure metadata, and changes to existing closures.

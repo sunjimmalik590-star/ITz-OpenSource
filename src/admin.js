@@ -1,10 +1,12 @@
+import { safetyBacklog } from "./report-status.js";
+import { safetyGuide } from "./safety-guide.js";
 import { allowedChat } from "./security.js";
 import { isChatAdmin } from "./telegram.js";
 import { getPolicy, reportStats } from "./policy.js";
 import { assistReportReview } from "./ai.js";
 import { queuePrivatePreview } from "./preview-timer.js";
 
-const actions = new Set(["menu","stats","policy","audit","doctor","diagnostics","triage","retention","preview","ai","temp","verifydemo","verifyok","verifyretry"]);
+const actions = new Set(["menu","stats","policy","audit","doctor","diagnostics","triage","retention","preview","ai","temp","verifydemo","verifyok","verifyretry","backlog","safety"]);
 const privateCommands = new Map([["admin","menu"],["doctor","doctor"],["diagnostics","diagnostics"],["channelcheck","channelcheck"]]);
 
 export function parseChatId(text) {
@@ -38,7 +40,8 @@ function keyboard(id) {
     [b("Diagnostics","diagnostics"),b("Report guidance","triage")],
     [b("Data handling","retention"),b("Sample preview","preview")],
     [b("AI report guidance","ai"),b("Temporary test preview","temp")],
-    [b("Consent verification demo","verifydemo")]
+    [b("Consent verification demo","verifydemo")],
+    [b("Safety backlog","backlog"),b("Safety guidance","safety")]
   ]};
 }
 export function renderPreview(language="en") {
@@ -88,6 +91,11 @@ export async function handlePrivateAdmin(route,env,telegram){
     const s=await reportStats(env.DB,id);
     return reply("Database read: OK\nScoped pending reports: "+s.pending+"\n"+await permissionSummary(telegram,id)+"\nLive delivery and uptime are not established by this check.");
   }
+  if(route.action==="backlog"){
+    const s=await safetyBacklog(env.DB,id);
+    return reply("Pending reports: "+s.pending+"\nIndependent safety review hold: "+s.held+"\nPending for 24 hours or more: "+s.older+"\nNo content or user identifiers are included.");
+  }
+  if(route.action==="safety")return reply(safetyGuide());
   if(route.action==="triage") return reply(await triageSummary(env.DB,id));
   if(route.action==="retention") return reply("Report and audit records are not automatically deleted. Follow a documented privacy retention policy, preserve required evidence, and never store original harmful material.");
   if(route.action==="preview") return reply(renderPreview(),{parse_mode:"HTML"});
