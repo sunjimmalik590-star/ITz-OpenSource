@@ -11,8 +11,11 @@
   },
   "vars": {
     "ALLOWED_CHAT_IDS": "",
+    "ALLOWED_CHANNEL_IDS": "",
+    "MAINTENANCE_ENABLED": "false",
     "BOT_USERNAME": ""
   },
+  "triggers": { "crons": ["0 * * * *"] },
   // Replace only with a newly provisioned test database ID.
   "d1_databases": [
     {

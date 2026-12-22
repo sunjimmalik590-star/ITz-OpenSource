@@ -1,4 +1,4 @@
-const methods = new Set(["sendMessage", "getChatMember"]);
+const methods = new Set(["sendMessage", "getChatMember", "getMe", "answerCallbackQuery"]);
 
 export function createTelegram(token, fetchImpl = fetch) {
   if (typeof token !== "string" || !/^\d+:[A-Za-z0-9_-]+$/.test(token)) throw new Error("Telegram configuration missing");

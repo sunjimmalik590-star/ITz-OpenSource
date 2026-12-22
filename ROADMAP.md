@@ -1,21 +1,17 @@
-# Roadmap
+# Roadmap — v0.3.0
 
 | Module | Status |
 | --- | --- |
-| Webhook, validation, opt-in and update dedupe | Alpha |
-| Safe group commands and report workflow | Alpha |
-| Neutral welcome preview | Alpha |
-| EN / BN / AR help | Alpha |
-| D1 schema and CI | Alpha |
-| Channel editorial tools for owned channels | Design only |
-| Fixed safety policy presets, private admin report review | Alpha v0.2.0 |
-| Scheduled reminders and deletion of bot-owned notices | Design only |
-| Aggregate report analytics and admin audit | Alpha v0.2.0 |
-| Full admin dashboard and retention automation | Design only |
-| Consent-based join verification | Design only |
-| Accessibility and formatted message previews | Design only |
-| AI-assisted content safety review | Design only |
-| Consent-checked sharing of reviewed lawful text between authorized channels | Design review only; not implemented |
-| Production deployment, quotas, live tests and security audit | Not completed |
+| Webhook, validation, opt-in and update dedupe | Implemented (alpha) |
+| Group rules, report workflow and audit | Implemented (alpha) |
+| Private admin inline-button menu | Implemented (alpha) |
+| Permission doctor and scoped diagnostics | Implemented (alpha) |
+| Aggregate report analytics and rule-based triage | Implemented (alpha) |
+| Read-only owned test channel permission check | Implemented (alpha) |
+| EN / BN / AR fixed HTML previews and help | Implemented (alpha) |
+| Opt-in hourly aggregate diagnostics | Implemented (alpha) |
+| D1 schema, simulated Telegram, SQLite tests and CI | Implemented (alpha) |
+| Live deployment, load testing and independent security audit | Not completed |
+| Channel publishing, media relay, automated onboarding, auto-approval, deletion, AI inference | Not implemented |
 
-Safety gates: deny by default, verified current roles, minimal data collection, report abuse, human approval where warranted, no access-control or copy-protection bypass, no arbitrary bulk media relay, no automated reactivation of restricted communities. Do not represent a roadmap item as a working feature.
+Safety scope: no automatic audience growth, dissemination of media, content-protection bypass, arbitrary cross-chat distribution, removal of report or audit evidence, or automated reactivation of restricted communities. Admin tools are opt-in, role-checked, read-only except the existing policy and report workflow. Do not represent unimplemented features or an untested live deployment as working.

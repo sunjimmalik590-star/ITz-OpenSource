@@ -1,12 +1,13 @@
 import { getCommand } from "./security.js";
 import { isChatAdmin } from "./telegram.js";
+import { renderPreview } from "./admin.js";
 import { BASE_RULES, getPolicy, formatRules, validPreset, setPolicy, reportStats } from "./policy.js";
 
 const categories = new Set(["spam","harassment","unsafe","other"]);
 const help = {
-  en: "IT’z Safety • /rules • /report [spam|harassment|unsafe|other] (reply to a message) • /privacy • /preview. Admins: /reports, /stats, /policy, /resolve <report ID>. Private chat: /review <group ID> <report ID>.",
-  bn: "IT’z Safety • /rules নিয়ম • /report (মেসেজে রিপ্লাই দিয়ে রিপোর্ট) • /privacy • /preview। অ্যাডমিন: /reports, /stats, /policy, /resolve <ID>। ব্যক্তিগত চ্যাট: /review <group ID> <report ID>।",
-  ar: "IT’z Safety • /rules القواعد • /report أبلغ بالرد على الرسالة • /privacy • /preview. للمشرفين: /reports و /stats و /policy و /resolve <ID>."
+  en: "IT’z Safety • /rules • /report [spam|harassment|unsafe|other] (reply to a message) • /privacy • /preview. Admins: /reports, /stats, /policy, /resolve <report ID>. Private chat: /admin <group ID>, /doctor <group ID>, /review <group ID> <report ID>.",
+  bn: "IT’z Safety • /rules নিয়ম • /report (মেসেজে রিপ্লাই দিয়ে রিপোর্ট) • /privacy • /preview। অ্যাডমিন: /reports, /stats, /policy, /resolve <ID>। ব্যক্তিগত চ্যাট: /admin <group ID>, /doctor <group ID>, /review <group ID> <report ID>।",
+  ar: "IT’z Safety • /rules القواعد • /report أبلغ بالرد على الرسالة • /privacy • /preview. للمشرفين: /reports و /stats و /policy و /resolve <ID>. خاص: /admin <group ID> و /review <group ID> <report ID>."
 };
 
 export function rulesText() {
@@ -27,7 +28,10 @@ export async function handleMessage(message, updateId, env, telegram) {
     }
     case "rules": return reply(formatRules(await getPolicy(env.DB,chatId)));
     case "privacy": return reply("Reports store reference IDs and a category, not message content. Only this chat's administrators can manage reports. Current administrators may privately review minimal report metadata; reporter IDs are not disclosed by the bot. Policy changes and report closures are audited. This alpha has no automatic punishments.");
-    case "preview": return reply("Welcome, Sample Member! • Example Community. Please read /rules. This is a fixed sample, not a live member record.");
+    case "preview": {
+      const lang=String(message.from.language_code||"en").split("-")[0];
+      return telegram("sendMessage",{chat_id:chatId,text:renderPreview(lang),parse_mode:"HTML",reply_parameters:{message_id:message.message_id,allow_sending_without_reply:true}});
+    }
     case "report": {
       const originalId = message.reply_to_message?.message_id;
       const category = command.argument.toLowerCase() || "other";

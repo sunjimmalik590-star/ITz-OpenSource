@@ -1,0 +1,46 @@
+{
+  "group": [
+    {
+      "command": "help",
+      "description": "Community safety help"
+    },
+    {
+      "command": "rules",
+      "description": "View safety rules"
+    },
+    {
+      "command": "report",
+      "description": "Report a message by replying"
+    },
+    {
+      "command": "privacy",
+      "description": "Data handling information"
+    },
+    {
+      "command": "preview",
+      "description": "Show fixed sample preview"
+    }
+  ],
+  "privateAdmin": [
+    {
+      "command": "admin",
+      "description": "Private admin dashboard (group ID required)"
+    },
+    {
+      "command": "doctor",
+      "description": "Check bot membership (group ID required)"
+    },
+    {
+      "command": "diagnostics",
+      "description": "Scoped diagnostics (group ID required)"
+    },
+    {
+      "command": "review",
+      "description": "Review metadata (group and report IDs required)"
+    },
+    {
+      "command": "channelcheck",
+      "description": "Read-only channel permission check"
+    }
+  ]
+}

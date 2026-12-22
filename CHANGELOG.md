@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — alpha
+
+- Private role-checked inline-button dashboard, read-only permission doctor and group-scoped diagnostics.
+- Separate test-channel permission allowlist; no posting or forwarding.
+- Fixed localized HTML sample previews and deterministic report triage.
+- Optional hourly aggregate maintenance diagnostics, off by default, no message sends or purging.
+- Additional admin, callback, and maintenance tests using SQLite and simulated Telegram.
+
 ## 0.2.0 — alpha
 
 - Fixed safety rule presets per authorized test group with administrator checks.
