@@ -1,4 +1,4 @@
-# Roadmap — v0.4.0
+# Roadmap — v0.5.0
 
 | Module | Status |
 | --- | --- |
@@ -14,6 +14,7 @@
 | Consent verification demonstration | Implemented (no real member actions) |
 | Opt-in hourly aggregate diagnostics | Implemented (alpha) |
 | D1 schema, simulated Telegram, SQLite tests and CI | Implemented (alpha) |
+| Private start/help/setup and reviewed test-group registration intake | Implemented code and local tests; registration disabled by default |
 | Live deployment, load testing and independent security audit | Not completed |
 | Channel publishing, media relay, automatic welcome, live captcha/admission, group message deletion | Not implemented |
 

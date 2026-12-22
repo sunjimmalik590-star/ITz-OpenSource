@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — alpha
+
+- Private multilingual start/help/setup.
+- Optional verified test-group registration intake, pending independent review only, with per-actor and global daily limits.
+- No automatic group activation, member admission, public publishing or forwarding.
+- Fourth migration and registration workflow tests.
+
 ## 0.4.0 — alpha
 
 - Optional Workers AI aggregate report review with bounded inputs, daily budget and deterministic fallback; no live inference tested.

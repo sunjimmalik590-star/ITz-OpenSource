@@ -1,4 +1,4 @@
-export const COMMANDS = Object.freeze(["start","help","rules","privacy","preview","report","reports","resolve","policy","stats","review","admin","doctor","diagnostics","channelcheck"]);
+export const COMMANDS = Object.freeze(["start","help","rules","privacy","preview","report","reports","resolve","policy","stats","review","admin","doctor","diagnostics","channelcheck","setup","requestchat","requeststatus"]);
 export const BASE_RULES = "Community rules: respect others; no harassment, exploitation, illegal material or spam. Report harmful messages using /report and Telegram's built-in report option when appropriate.";
 const stricter = " Additional rule: no unsolicited contact, impersonation, or sharing personal information without consent.";
 export const validPreset = name => name === "standard" || name === "strict";

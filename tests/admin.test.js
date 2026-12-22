@@ -122,7 +122,7 @@ test("Telegram client excludes redistribution, automatic admission and unverifie
 test("command manifest includes only routed command names and valid Telegram command lengths",async()=>{
   const {COMMANDS}=await import("../src/policy.js");
   const manifest=JSON.parse(readFileSync(new URL("../config/command-manifest.json",import.meta.url),"utf8"));
-  for(const entry of [...manifest.group,...manifest.privateAdmin]){
+  for(const entry of [...manifest.group,...manifest.privateAdmin,...manifest.privateUser]){
     assert.ok(COMMANDS.includes(entry.command));
     assert.match(entry.command,/^[a-z0-9_]{1,32}$/);
     assert.ok(entry.description.length>=1&&entry.description.length<=256);

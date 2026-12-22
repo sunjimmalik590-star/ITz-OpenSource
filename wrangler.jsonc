@@ -11,6 +11,8 @@
   },
   "vars": {
     "ALLOWED_CHAT_IDS": "",
+    "PUBLIC_HELP_ENABLED": "true",
+    "REGISTRATION_ENABLED": "false",
     "ALLOWED_CHANNEL_IDS": "",
     "MAINTENANCE_ENABLED": "false",
     "AI_ENABLED": "false",

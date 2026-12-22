@@ -42,5 +42,27 @@
       "command": "channelcheck",
       "description": "Read-only channel permission check"
     }
+  ],
+  "privateUser": [
+    {
+      "command": "start",
+      "description": "Open private help"
+    },
+    {
+      "command": "help",
+      "description": "Community safety help"
+    },
+    {
+      "command": "setup",
+      "description": "Reviewed test-group registration information"
+    },
+    {
+      "command": "requestchat",
+      "description": "Submit verified test-group request"
+    },
+    {
+      "command": "requeststatus",
+      "description": "Check pending test-group request"
+    }
   ]
 }

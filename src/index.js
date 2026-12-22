@@ -6,19 +6,20 @@ import { reviewInPrivate } from "./review.js";
 import { callbackAction, privateAction, handlePrivateAdmin } from "./admin.js";
 import { runMaintenance } from "./maintenance.js";
 import { runPreviewCleanup } from "./preview-timer.js";
-const privateOnly=new Set(["review","admin","doctor","diagnostics","channelcheck"]);
+import { onboardingRoute, handleOnboarding } from "./onboarding.js";
+const privateOnly=new Set(["review","admin","doctor","diagnostics","channelcheck","setup","requestchat","requeststatus"]);
 
 export function createWorker(telegramFactory = createTelegram) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
-      if (request.method === "GET" && url.pathname === "/health") return Response.json({status:"ok",version:"0.4.0",mode:"alpha"});
+      if (request.method === "GET" && url.pathname === "/health") return Response.json({status:"ok",version:"0.5.0",mode:"alpha"});
       if (url.pathname !== "/telegram" || request.method !== "POST") return new Response("Not found", {status:404});
       if (!validSecret(request.headers.get("X-Telegram-Bot-Api-Secret-Token"), env.WEBHOOK_SECRET)) return new Response("Unauthorized", {status:401});
       let update;
       try { update = await boundedJson(request); } catch (error) { return new Response("Invalid request", {status:error instanceof RangeError?413:400}); }
       if (!Number.isSafeInteger(update?.update_id)) return new Response("OK");
-      let route=null, command=null, privateReview=false;
+      let route=null, onboarding=null, command=null, privateReview=false;
       if(update.callback_query){
         route=callbackAction(update.callback_query,env);
         if(!route) return new Response("OK");
@@ -32,8 +33,9 @@ export function createWorker(telegramFactory = createTelegram) {
           const args=parseReviewArgs(command.argument);
           if(!args || !allowedChat({type:"supergroup",id:args.chatId},env.ALLOWED_CHAT_IDS)) return new Response("OK");
         }else if(message.chat.type==="private"){
-          route=privateAction(message,command,env);
-          if(!route) return new Response("OK");
+          onboarding=onboardingRoute(message,command,env);
+          if(!onboarding)route=privateAction(message,command,env);
+          if(!route&&!onboarding) return new Response("OK");
         }else if(privateOnly.has(command.name)||!allowedChat(message.chat,env.ALLOWED_CHAT_IDS))return new Response("OK");
       }
       let claimed=false;
@@ -42,7 +44,8 @@ export function createWorker(telegramFactory = createTelegram) {
         claimed=claim.meta.changes===1;
         if(!claimed)return new Response("OK");
         const telegram=telegramFactory(env.BOT_TOKEN);
-        if(route)await handlePrivateAdmin(route,env,telegram);
+        if(onboarding)await handleOnboarding(onboarding,env,telegram);
+        else if(route)await handlePrivateAdmin(route,env,telegram);
         else if(privateReview)await reviewInPrivate(update.message,command,env,telegram);
         else await handleMessage(update.message,update.update_id,env,telegram);
         await env.DB.prepare("UPDATE processed_updates SET state='done' WHERE update_id=?").bind(update.update_id).run();

@@ -2,7 +2,7 @@
 
 A Cloudflare Workers starter for lawful Telegram community safety and moderation. MIT licensed. No token, chat identifier, private group history or user data is included.
 
-## Version 0.4.0 — alpha
+## Version 0.5.0 — alpha
 
 Implemented in this version:
 
@@ -17,6 +17,7 @@ Implemented in this version:
 - Opt-in hourly aggregate diagnostics, plus a five-minute scheduler for cleanup of explicitly requested, fixed synthetic previews in private chat only. No removal of group messages, reports or audit records.
 - Optional Workers AI review-priority suggestion using only anonymous report-category counts, ten calls per UTC day at most, fixed allowlisted output, deterministic fallback, no automatic actions.
 - Private consent verification demonstration that never admits or modifies real group members.
+- Private multilingual /start, /help and /setup for users; opt-in test-group registration requests require verified administrator roles. Requests remain pending independent review and never enable a group automatically.
 - Neutral localized HTML greeting **preview** using fixed sample data; no automatic join or messaging.
 - English, Bengali and Arabic help text.
 - SQLite/D1 migration, Node unit tests, real SQLite migration/invariant tests, and CI; a static command-menu manifest is included.
@@ -25,7 +26,7 @@ This is an alpha, not a fully featured equivalent of any third-party bot. No liv
 
 ## Local verification
 
-Requires Node.js 24+. Run `npm test`. Tests use simulated Telegram API and both mocked storage and real in-memory SQLite; they never contact a live group. Run `npm run check` for syntax checks. The local tests do not replace D1/Worker integration testing. Apply all three migrations in order to an authorized test database.
+Requires Node.js 24+. Run `npm test`. Tests use simulated Telegram API and both mocked storage and real in-memory SQLite; they never contact a live group. Run `npm run check` for syntax checks. The local tests do not replace D1/Worker integration testing. Apply all four migrations in order to an authorized test database.
 
 ## Deployment preparation
 
