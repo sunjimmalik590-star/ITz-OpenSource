@@ -3,7 +3,8 @@ const methods = new Set(["sendMessage", "getChatMember", "getMe", "answerCallbac
 export function createTelegram(token, fetchImpl = fetch) {
   if (typeof token !== "string" || !/^\d+:[A-Za-z0-9_-]+$/.test(token)) throw new Error("Telegram configuration missing");
   return async (method, body) => {
-    if (!methods.has(method)) throw new Error("Unsupported method");
+    if (!methods.has(method) && method!=="deleteMessage") throw new Error("Unsupported method");
+    if(method==="deleteMessage" && (!Number.isSafeInteger(body?.chat_id)||body.chat_id<=0||!Number.isSafeInteger(body.message_id)||body.message_id<=0))throw new Error("Unsupported delete target");
     let response, envelope;
     try {
       response = await fetchImpl("https://api.telegram.org/bot" + token + "/" + method, {

@@ -5,13 +5,14 @@ import { COMMANDS, parseReviewArgs } from "./policy.js";
 import { reviewInPrivate } from "./review.js";
 import { callbackAction, privateAction, handlePrivateAdmin } from "./admin.js";
 import { runMaintenance } from "./maintenance.js";
+import { runPreviewCleanup } from "./preview-timer.js";
 const privateOnly=new Set(["review","admin","doctor","diagnostics","channelcheck"]);
 
 export function createWorker(telegramFactory = createTelegram) {
   return {
     async fetch(request, env) {
       const url = new URL(request.url);
-      if (request.method === "GET" && url.pathname === "/health") return Response.json({status:"ok",version:"0.3.0",mode:"alpha"});
+      if (request.method === "GET" && url.pathname === "/health") return Response.json({status:"ok",version:"0.4.0",mode:"alpha"});
       if (url.pathname !== "/telegram" || request.method !== "POST") return new Response("Not found", {status:404});
       if (!validSecret(request.headers.get("X-Telegram-Bot-Api-Secret-Token"), env.WEBHOOK_SECRET)) return new Response("Unauthorized", {status:401});
       let update;
@@ -56,8 +57,9 @@ export function createWorker(telegramFactory = createTelegram) {
         return new Response("Temporary failure",{status:503});
       }
     },
-    async scheduled(_controller,env){
-      await runMaintenance(env);
+    async scheduled(controller,env){
+      if(env.PREVIEW_TIMER_ENABLED==="true")await runPreviewCleanup(env,telegramFactory(env.BOT_TOKEN));
+      if(!controller?.scheduledTime||new Date(controller.scheduledTime).getUTCMinutes()===0)await runMaintenance(env);
     }
   };
 }

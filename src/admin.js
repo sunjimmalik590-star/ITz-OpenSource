@@ -1,8 +1,10 @@
 import { allowedChat } from "./security.js";
 import { isChatAdmin } from "./telegram.js";
 import { getPolicy, reportStats } from "./policy.js";
+import { assistReportReview } from "./ai.js";
+import { queuePrivatePreview } from "./preview-timer.js";
 
-const actions = new Set(["menu","stats","policy","audit","doctor","diagnostics","triage","retention","preview"]);
+const actions = new Set(["menu","stats","policy","audit","doctor","diagnostics","triage","retention","preview","ai","temp","verifydemo","verifyok","verifyretry"]);
 const privateCommands = new Map([["admin","menu"],["doctor","doctor"],["diagnostics","diagnostics"],["channelcheck","channelcheck"]]);
 
 export function parseChatId(text) {
@@ -34,7 +36,9 @@ function keyboard(id) {
     [b("Report totals","stats"),b("Safety policy","policy")],
     [b("Audit summary","audit"),b("Permission check","doctor")],
     [b("Diagnostics","diagnostics"),b("Report guidance","triage")],
-    [b("Data handling","retention"),b("Sample preview","preview")]
+    [b("Data handling","retention"),b("Sample preview","preview")],
+    [b("AI report guidance","ai"),b("Temporary test preview","temp")],
+    [b("Consent verification demo","verifydemo")]
   ]};
 }
 export function renderPreview(language="en") {
@@ -72,7 +76,7 @@ export async function handlePrivateAdmin(route,env,telegram){
   if(route.callbackId) await telegram("answerCallbackQuery",{callback_query_id:route.callbackId,text:allowed?"Opening":"Not authorized",show_alert:!allowed});
   if(!allowed) return route.callbackId?undefined:reply("Administrator authorization is required.");
   const id=String(route.id);
-  if(route.action==="menu") return reply("IT’z • Private safety administration\nGroup "+id+"\nOnly read-only tools are available here.",{reply_markup:keyboard(id)});
+  if(route.action==="menu") return reply("IT’z • Private safety administration\nGroup "+id+"\nSafety review tools and optional private test previews are available here.",{reply_markup:keyboard(id)});
   if(route.action==="stats"){
     const s=await reportStats(env.DB,id);
     return reply("Reports: "+s.total+" • pending: "+s.pending+" • resolved: "+s.resolved);
@@ -87,4 +91,15 @@ export async function handlePrivateAdmin(route,env,telegram){
   if(route.action==="triage") return reply(await triageSummary(env.DB,id));
   if(route.action==="retention") return reply("Report and audit records are not automatically deleted. Follow a documented privacy retention policy, preserve required evidence, and never store original harmful material.");
   if(route.action==="preview") return reply(renderPreview(),{parse_mode:"HTML"});
+  if(route.action==="ai") {
+    const result=await assistReportReview(env,id);
+    return reply("Report review • "+result.mode+" • "+result.priority+"\n"+result.text+"\nHuman review is required. No original content or personal identifiers were submitted to AI.");
+  }
+  if(route.action==="temp") {
+    const result=await queuePrivatePreview(env,telegram,route.userId);
+    return reply(result.queued?"Synthetic private preview scheduled for cleanup after 10 minutes; actual timing depends on the scheduler.":"Temporary preview is disabled or could not be safely scheduled.");
+  }
+  if(route.action==="verifydemo") return reply("Consent verification demo (no group access changes). Which action respects a community? ",{reply_markup:{inline_keyboard:[[{text:"Respect rules and consent",callback_data:"itz:a:verifyok:"+id}],[{text:"Ignore consent",callback_data:"itz:a:verifyretry:"+id}]]}});
+  if(route.action==="verifyok") return reply("Correct. Demo complete; no real membership or permissions changed.");
+  if(route.action==="verifyretry")return reply("Try again: respecting consent and the community rules is required. No real membership changed.");
 }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — alpha
+
+- Optional Workers AI aggregate report review with bounded inputs, daily budget and deterministic fallback; no live inference tested.
+- Optional private synthetic preview timer with validated outgoing message reference, bounded job claims and no group deletion.
+- Private consent verification demo with no live membership actions.
+- Third migration and additional local SQLite and mocked Telegram/AI tests.
+
 ## 0.3.0 — alpha
 
 - Private role-checked inline-button dashboard, read-only permission doctor and group-scoped diagnostics.

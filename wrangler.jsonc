@@ -13,9 +13,12 @@
     "ALLOWED_CHAT_IDS": "",
     "ALLOWED_CHANNEL_IDS": "",
     "MAINTENANCE_ENABLED": "false",
+    "AI_ENABLED": "false",
+    "PREVIEW_TIMER_ENABLED": "false",
     "BOT_USERNAME": ""
   },
-  "triggers": { "crons": ["0 * * * *"] },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "ai": { "binding": "AI" },
   // Replace only with a newly provisioned test database ID.
   "d1_databases": [
     {

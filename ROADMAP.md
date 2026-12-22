@@ -1,4 +1,4 @@
-# Roadmap — v0.3.0
+# Roadmap — v0.4.0
 
 | Module | Status |
 | --- | --- |
@@ -9,9 +9,12 @@
 | Aggregate report analytics and rule-based triage | Implemented (alpha) |
 | Read-only owned test channel permission check | Implemented (alpha) |
 | EN / BN / AR fixed HTML previews and help | Implemented (alpha) |
+| Optional Workers AI aggregate review | Implemented code, mocked inference tests; disabled by default |
+| Private fixed synthetic preview timer | Implemented code and local tests; disabled by default |
+| Consent verification demonstration | Implemented (no real member actions) |
 | Opt-in hourly aggregate diagnostics | Implemented (alpha) |
 | D1 schema, simulated Telegram, SQLite tests and CI | Implemented (alpha) |
 | Live deployment, load testing and independent security audit | Not completed |
-| Channel publishing, media relay, automated onboarding, auto-approval, deletion, AI inference | Not implemented |
+| Channel publishing, media relay, automatic welcome, live captcha/admission, group message deletion | Not implemented |
 
-Safety scope: no automatic audience growth, dissemination of media, content-protection bypass, arbitrary cross-chat distribution, removal of report or audit evidence, or automated reactivation of restricted communities. Admin tools are opt-in, role-checked, read-only except the existing policy and report workflow. Do not represent unimplemented features or an untested live deployment as working.
+Safety scope: no automatic audience growth, dissemination of media, access or content-protection bypass, arbitrary cross-chat distribution, group message deletion, removal of report or audit evidence, or automated reactivation of restricted communities. The timer only targets bot-generated synthetic private samples; AI uses counts and never original content. Admin tools are opt-in with current role checks. This is not a production-ready or live deployment.
